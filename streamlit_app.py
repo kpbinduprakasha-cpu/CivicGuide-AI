@@ -1,7 +1,10 @@
 import os
+import re
+import html
 import sqlite3
 import importlib.util
 import json
+from datetime import datetime
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
@@ -288,7 +291,7 @@ st.markdown("""
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        padding: 0.45rem 0.85rem !important;
+        padding: 0.4rem 0.6rem !important;
         border-radius: 0.75rem !important;
         background-color: transparent !important;
         border: 1px solid transparent !important;
@@ -311,7 +314,7 @@ st.markdown("""
         justify-content: center !important;
         visibility: visible !important;
         opacity: 1 !important;
-        font-size: 0.92rem !important;
+        font-size: 0.85rem !important;
         font-weight: 700 !important;
         color: #475569 !important;
         margin: 0 !important;
@@ -537,6 +540,436 @@ st.markdown("""
         background-color: #ffffff !important;
         color: #334155 !important;
         border: 1px solid #e2e8f0 !important;
+    }
+
+    /* =========================================================================
+       AI CITIZEN ASSISTANT PAGE — MODERN CIVIC DESIGN SYSTEM
+       ========================================================================= */
+    .chat-hero {
+        background: radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.28) 0%, rgba(16, 185, 129, 0) 42%),
+                    radial-gradient(circle at 12% 95%, rgba(217, 119, 6, 0.16) 0%, rgba(217, 119, 6, 0) 38%),
+                    linear-gradient(125deg, #064e3b 0%, #0f172a 62%, #1e293b 100%);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: 1.5rem;
+        padding: 1.6rem 1.85rem;
+        color: #ffffff;
+        box-shadow: 0 12px 28px -12px rgba(6, 78, 59, 0.38);
+        margin-bottom: 1rem;
+    }
+    .chat-hero-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+    }
+    .chat-hero-brand {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .chat-hero-icon {
+        width: 56px;
+        height: 56px;
+        min-width: 56px;
+        border-radius: 1rem;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.92) 0%, rgba(5, 150, 105, 0.92) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        box-shadow: 0 8px 18px rgba(5, 150, 105, 0.4);
+    }
+    .chat-hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background-color: rgba(16, 185, 129, 0.18);
+        border: 1px solid rgba(110, 231, 183, 0.35);
+        color: #a7f3d0;
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.65rem;
+        border-radius: 9999px;
+        margin-bottom: 0.4rem;
+    }
+    .chat-hero-title {
+        font-size: 1.75rem;
+        font-weight: 900;
+        color: #ffffff;
+        margin: 0;
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+    }
+    .chat-hero-sub {
+        font-size: 0.9rem;
+        color: #cbd5e1;
+        margin: 0.35rem 0 0 0;
+        max-width: 44rem;
+        line-height: 1.45;
+    }
+    .chat-hero-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1.05rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .chat-hero-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #f1f5f9;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.28rem 0.75rem;
+        border-radius: 9999px;
+    }
+    .chat-live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        background-color: #34d399;
+        box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28);
+        display: inline-block;
+    }
+    .chat-section-label {
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #065f46;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .chat-welcome-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+        border: 1px solid #bbf7d0;
+        border-left: 5px solid #059669;
+        border-radius: 1.25rem;
+        padding: 1.35rem 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 12px -4px rgba(5, 150, 105, 0.12);
+    }
+    .chat-welcome-head {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        margin-bottom: 0.65rem;
+    }
+    .chat-avatar-ai {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 0.85rem;
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        box-shadow: 0 4px 10px -2px rgba(5, 150, 105, 0.35);
+    }
+    .chat-avatar-user {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        font-weight: 800;
+        box-shadow: 0 3px 8px -2px rgba(15, 23, 42, 0.25);
+    }
+    .chat-verified-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        background-color: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 0.14rem 0.55rem;
+        border-radius: 9999px;
+    }
+    .chat-cap-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin: 0.8rem 0 0.9rem 0;
+    }
+    .chat-cap-pill {
+        background-color: #ffffff;
+        border: 1px solid #d1fae5;
+        color: #065f46;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 0.26rem 0.65rem;
+        border-radius: 9999px;
+    }
+    .chat-msg-row-user {
+        display: flex;
+        justify-content: flex-end;
+        align-items: flex-end;
+        gap: 0.6rem;
+        margin: 0.85rem 0;
+    }
+    .chat-bubble-user {
+        background: linear-gradient(135deg, #047857 0%, #059669 100%);
+        color: #ffffff;
+        padding: 0.8rem 1.1rem;
+        border-radius: 1.15rem 1.15rem 0.25rem 1.15rem;
+        max-width: 78%;
+        font-size: 0.92rem;
+        font-weight: 600;
+        line-height: 1.45;
+        box-shadow: 0 6px 14px -6px rgba(4, 120, 87, 0.45);
+    }
+    .chat-meta-user {
+        font-size: 0.68rem;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 600;
+        margin-top: 0.3rem;
+        text-align: right;
+    }
+    .chat-msg-row-ai {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin: 0.9rem 0;
+    }
+    .chat-bubble-ai {
+        flex: 1;
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #10b981;
+        border-radius: 0.35rem 1.25rem 1.25rem 1.25rem;
+        padding: 1.15rem 1.35rem;
+        box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+    .chat-ai-hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        padding-bottom: 0.6rem;
+        margin-bottom: 0.55rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .chat-ai-section-hdr {
+        font-size: 0.92rem;
+        font-weight: 900;
+        color: #064e3b;
+        margin: 0.85rem 0 0.4rem 0;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px dashed #d1fae5;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .chat-ai-section-hdr:first-child {
+        margin-top: 0.15rem;
+    }
+    .chat-step-card {
+        background-color: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 0.75rem;
+        padding: 0.6rem 0.85rem;
+        margin: 0.4rem 0;
+    }
+    .chat-step-badge {
+        display: inline-block;
+        background-color: #047857;
+        color: #ffffff;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 0.12rem 0.5rem;
+        border-radius: 0.4rem;
+        margin-right: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .chat-bullet-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        margin: 0.28rem 0;
+        font-size: 0.86rem;
+        color: #334155;
+        line-height: 1.48;
+    }
+    .chat-bullet-dot {
+        width: 6px;
+        height: 6px;
+        min-width: 6px;
+        border-radius: 9999px;
+        background-color: #10b981;
+        margin-top: 0.48rem;
+    }
+    .chat-inline-link {
+        display: inline-block;
+        background-color: #ecfdf5;
+        color: #047857 !important;
+        border: 1px solid #a7f3d0;
+        padding: 0.06rem 0.45rem;
+        border-radius: 0.4rem;
+        font-weight: 700;
+        font-size: 0.82rem;
+        text-decoration: none !important;
+    }
+    .chat-inline-link:hover {
+        background-color: #d1fae5;
+        color: #064e3b !important;
+    }
+    .chat-ai-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: 0.9rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid #e2e8f0;
+    }
+    .chat-portal-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        color: #ffffff !important;
+        text-decoration: none !important;
+        font-size: 0.8rem;
+        font-weight: 800;
+        padding: 0.48rem 0.95rem;
+        border-radius: 0.65rem;
+        box-shadow: 0 3px 8px -2px rgba(4, 120, 87, 0.35);
+    }
+    .chat-portal-cta:hover {
+        filter: brightness(1.06);
+        color: #ffffff !important;
+    }
+    .chat-sidebar-card {
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1.25rem;
+        padding: 1.15rem 1.2rem;
+        margin-bottom: 0.95rem;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+    .chat-sidebar-title {
+        font-size: 0.76rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.055em;
+        color: #0f172a;
+        margin-bottom: 0.7rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .chat-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.55rem;
+    }
+    .chat-mini-stat {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.85rem;
+        padding: 0.65rem 0.4rem;
+        text-align: center;
+    }
+    .chat-mini-stat-val {
+        font-size: 1.2rem;
+        font-weight: 900;
+        color: #047857;
+        line-height: 1.1;
+    }
+    .chat-mini-stat-lbl {
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #64748b;
+        margin-top: 0.18rem;
+    }
+    .chat-workflow-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .chat-workflow-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .chat-workflow-num {
+        width: 26px;
+        height: 26px;
+        min-width: 26px;
+        border-radius: 0.55rem;
+        background-color: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+        font-size: 0.72rem;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .chat-portal-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.48rem 0.65rem;
+        margin-bottom: 0.4rem;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.7rem;
+        color: #0f172a !important;
+        text-decoration: none !important;
+        font-size: 0.8rem;
+        font-weight: 700;
+        transition: all 0.15s ease;
+    }
+    .chat-portal-item:last-child {
+        margin-bottom: 0;
+    }
+    .chat-portal-item:hover {
+        background-color: #ecfdf5;
+        border-color: #6ee7b7;
+        color: #065f46 !important;
+    }
+    .chat-helpline-bar {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border: 1px solid #fde68a;
+        border-radius: 1rem;
+        padding: 0.85rem 1rem;
+        color: #78350f;
+        font-size: 0.78rem;
+        line-height: 1.45;
+    }
+    .chat-composer-hint {
+        font-size: 0.72rem;
+        color: #64748b;
+        margin-top: 0.35rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.35rem;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -889,7 +1322,14 @@ The **RTC (Record of Rights, Tenancy and Crops) / Pahani** is the official land 
         gov_level = found.get('government_level')
         benefits = found.get('benefits')
         eligibility = found.get('eligibility')
-        docs = found.get('required_documents', 'Aadhaar Card, Ration Card, Bank Passbook, Mobile Number')
+        docs_raw = found.get('required_documents', 'Aadhaar Card, Ration Card, Bank Passbook, Mobile Number')
+        doc_items = [d.strip() for d in docs_raw.split(",") if d.strip()]
+        docs_lower = " ".join(doc_items).lower()
+        if "mobile" not in docs_lower:
+            doc_items.append("Active mobile number linked to Aadhaar")
+        if "npci" not in docs_lower and "passbook" not in docs_lower and "bank" not in docs_lower:
+            doc_items.append("Bank account passbook with NPCI / Aadhaar seeding")
+        docs_bullets = "\n".join(f"- {item}" for item in doc_items)
         official_url = found.get('official_url', 'https://www.myscheme.gov.in')
         
         return {
@@ -913,9 +1353,7 @@ The **RTC (Record of Rights, Tenancy and Crops) / Pahani** is the official land 
 - **Step 5: Sanction Order & DBT Disbursement:** Receive your application acknowledgment number to track status. Upon approval, funds or entitlements are credited directly.
 
 ### 📑 Required Documents Checklist
-- {docs}
-- Active mobile number linked to Aadhaar
-- Bank account passbook with NPCI / Aadhaar seeding
+{docs_bullets}
 
 ### 🏛️ Where to Apply & Official Links
 - 🔗 **Official Online Portal:** [{official_url}]({official_url})
@@ -1010,7 +1448,7 @@ if "pending_nav_target" in st.session_state:
 if "top_navbar_tab_key" not in st.session_state:
     st.session_state["top_navbar_tab_key"] = "home"
 
-nav_col_logo, nav_col_tabs, nav_col_right = st.columns([1.8, 6.2, 4.0], vertical_alignment="center")
+nav_col_logo, nav_col_tabs, nav_col_right = st.columns([2.15, 6.55, 3.3], vertical_alignment="center")
 
 with nav_col_logo:
     render_html(f"""
@@ -1718,42 +2156,353 @@ elif active_nav_key == "home":
     """)
 
 # ---------------------------------------------------------------------------
-# VIEW: 3. AI CITIZEN ASSISTANT (Guaranteed 5-Step Process)
+# VIEW: 3. AI CITIZEN ASSISTANT (Modern Redesigned Civic Interface)
 # ---------------------------------------------------------------------------
 elif active_nav_key == "chatbot":
-    st.markdown(f'<div class="hero-title">{_tr("chatHeroTitle")}</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="hero-desc">{_tr("chatHeroSub")}</div>', unsafe_allow_html=True)
+    def _format_inline_chat_html(raw_text: str) -> str:
+        """Escapes text safely and renders bold spans and http/https markdown links as styled pills."""
+        token_pattern = re.compile(r"(\[([^\]]+)\]\((https?://[^\s)]+)\)|\*\*([^*]+)\*\*)")
+        out = []
+        last = 0
+        for m in token_pattern.finditer(raw_text):
+            if m.start() > last:
+                out.append(html.escape(raw_text[last:m.start()]))
+            if m.group(1).startswith("["):
+                label = html.escape(m.group(2))
+                url = html.escape(m.group(3), quote=True)
+                out.append(f'<a class="chat-inline-link" href="{url}" target="_blank" rel="noopener noreferrer">{label} ↗</a>')
+            else:
+                out.append(f'<strong style="color:#0f172a;font-weight:800;">{html.escape(m.group(4))}</strong>')
+            last = m.end()
+        if last < len(raw_text):
+            out.append(html.escape(raw_text[last:]))
+        return "".join(out)
 
-    if "chat_messages" not in st.session_state:
+    def _format_ai_answer_html(text: str) -> str:
+        """Converts structured markdown AI answers into rich emerald-accented civic HTML cards."""
+        if not text:
+            return ""
+        parts = []
+        for raw_line in text.splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            if line.startswith("### "):
+                hdr = line[4:].strip()
+                parts.append(f'<div class="chat-ai-section-hdr">{_format_inline_chat_html(hdr)}</div>')
+                continue
+            step_match = re.match(r"^(?:-\s+)?\*\*(Step|ಹಂತ|चरण)\s+(\d+)[:.]?\s*([^*]+)?\*\*:?\s*(.*)$", line, flags=re.IGNORECASE)
+            if step_match:
+                step_word = html.escape(step_match.group(1))
+                step_num = html.escape(step_match.group(2))
+                step_title = (step_match.group(3) or "").strip().rstrip(":")
+                step_rest = (step_match.group(4) or "").strip()
+                title_html = f'<strong style="color:#064e3b;font-size:0.86rem;">{_format_inline_chat_html(step_title)}</strong>' if step_title else ""
+                body_html = f'<div style="color:#334155;font-size:0.84rem;line-height:1.45;margin-top:0.2rem;">{_format_inline_chat_html(step_rest)}</div>' if step_rest else ""
+                parts.append(f'<div class="chat-step-card"><div><span class="chat-step-badge">{step_word} {step_num}</span>{title_html}</div>{body_html}</div>')
+                continue
+            if line.startswith("- ") or line.startswith("* "):
+                parts.append(f'<div class="chat-bullet-row"><span class="chat-bullet-dot"></span><div style="flex:1;">{_format_inline_chat_html(line[2:].strip())}</div></div>')
+                continue
+            parts.append(f'<p style="margin:0.35rem 0;font-size:0.88rem;color:#334155;line-height:1.5;">{_format_inline_chat_html(line)}</p>')
+        return " ".join(parts)
+
+    def _safe_url(url_val: str) -> str:
+        if isinstance(url_val, str) and url_val.startswith(("http://", "https://")):
+            return html.escape(url_val, quote=True)
+        return "https://www.myscheme.gov.in"
+
+    def _ask_assistant(prompt_text: str):
+        clean_q = prompt_text.strip()
+        if not clean_q:
+            return
+        now_label = datetime.now().strftime("%I:%M %p").lstrip("0")
+        st.session_state.chat_messages.append({
+            "role": "user",
+            "content": clean_q,
+            "timestamp": now_label
+        })
+        reply = _synthesize_python_ai_reply(clean_q, schemes_list)
+        st.session_state.chat_messages.append({
+            "role": "assistant",
+            "content": reply["answer"],
+            "url": reply.get("url"),
+            "timestamp": now_label
+        })
+
+    if "chat_messages" not in st.session_state or not st.session_state.chat_messages:
         st.session_state.chat_messages = [
             {
                 "role": "assistant",
                 "content": _tr("chatWelcome"),
-                "url": "https://www.myscheme.gov.in"
+                "url": "https://www.myscheme.gov.in",
+                "timestamp": "Ready"
             }
         ]
 
-    for msg in st.session_state.chat_messages:
-        with st.chat_message(msg["role"]):
-            st.markdown(msg["content"])
-            if msg.get("url"):
-                st.link_button(_tr("visitOfficialWebsite"), msg["url"])
+    user_q_count = sum(1 for m in st.session_state.chat_messages if m.get("role") == "user")
+    active_lang_label = st.session_state.get("top_navbar_language", "English (English)").split(" (")[0]
+    scheme_total = len(schemes_list) if schemes_list else 47
 
-    if query := st.chat_input(_tr("chatPlaceholder")):
-        st.session_state.chat_messages.append({"role": "user", "content": query})
-        with st.chat_message("user"):
-            st.markdown(query)
-            
-        with st.chat_message("assistant"):
-            res = _synthesize_python_ai_reply(query, schemes_list)
-            st.markdown(res["answer"])
-            if res.get("url"):
-                st.link_button(_tr("visitOfficialWebsite"), res["url"])
-            st.session_state.chat_messages.append({
-                "role": "assistant",
-                "content": res["answer"],
-                "url": res.get("url")
-            })
+    # 1. POLISHED HERO BANNER
+    render_html(f"""
+    <div class="chat-hero">
+        <div class="chat-hero-top">
+            <div class="chat-hero-brand">
+                <div class="chat-hero-icon">🤖</div>
+                <div>
+                    <div class="chat-hero-eyebrow">✨ VERIFIED POLICY AI • GROUNDED IN {scheme_total}+ OFFICIAL SCHEMES</div>
+                    <h1 class="chat-hero-title">{html.escape(_tr("chatHeroTitle"))}</h1>
+                    <p class="chat-hero-sub">{html.escape(_tr("chatHeroSub"))}</p>
+                </div>
+            </div>
+            <div style="background-color:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:0.9rem;padding:0.55rem 0.9rem;text-align:right;min-width:140px;">
+                <div style="font-size:0.65rem;font-weight:800;letter-spacing:0.06em;color:#a7f3d0;text-transform:uppercase;">ASSISTANT STATUS</div>
+                <div style="font-size:0.86rem;font-weight:800;color:#ffffff;margin-top:0.15rem;display:inline-flex;align-items:center;gap:0.4rem;"><span class="chat-live-dot"></span> Online &amp; Ready</div>
+            </div>
+        </div>
+        <div class="chat-hero-pills">
+            <span class="chat-hero-pill">🏛️ Central &amp; State Schemes</span>
+            <span class="chat-hero-pill">🌐 Language: {html.escape(active_lang_label)}</span>
+            <span class="chat-hero-pill">📑 Document Checklists</span>
+            <span class="chat-hero-pill">⚡ 5-Step Apply Guides</span>
+            <span class="chat-hero-pill">🔗 Direct Official Portals</span>
+        </div>
+    </div>
+    """)
+
+    # 2. MAIN TWO-COLUMN WORKSPACE (Chat Left + Smart Sidebar Right)
+    col_chat, col_side = st.columns([2.25, 1.0], gap="large")
+
+    with col_chat:
+        # Quick Ask Chips Panel
+        with st.container(border=True):
+            qa_hdr_l, qa_hdr_r = st.columns([4, 1.25], vertical_alignment="center")
+            with qa_hdr_l:
+                render_html('<div class="chat-section-label" style="margin:0;">⚡ Popular Questions — Click to Ask Instantly</div>')
+            with qa_hdr_r:
+                if st.button("🗑️ Clear Chat", key="chat_clear_btn", use_container_width=True):
+                    st.session_state.chat_messages = [
+                        {
+                            "role": "assistant",
+                            "content": _tr("chatWelcome"),
+                            "url": "https://www.myscheme.gov.in",
+                            "timestamp": "Ready"
+                        }
+                    ]
+                    st.rerun()
+
+            quick_prompts = [
+                ("🌾 PM-Kisan (₹6,000/yr)", "How do I apply for PM-Kisan Samman Nidhi and what documents are needed?"),
+                ("🏥 Ayushman Bharat (₹5L)", "What are the eligibility criteria and documents for Ayushman Bharat health card?"),
+                ("☀️ PM Surya Ghar Solar", "Tell me about PM Surya Ghar rooftop solar subsidy and how to apply."),
+                ("👩 Gruha Lakshmi (₹2,000)", "How can I apply for Gruha Lakshmi scheme in Karnataka?"),
+                ("📄 Caste / Income Cert", "How do I apply for Caste and Income Certificate through Nadakacheri?"),
+                ("🗺️ Land RTC / Pahani", "How can I download my Land RTC / Pahani online from Bhoomi portal?")
+            ]
+
+            for r_idx in range(0, len(quick_prompts), 3):
+                chip_cols = st.columns(3)
+                for c_idx, (chip_label, chip_query) in enumerate(quick_prompts[r_idx:r_idx + 3]):
+                    with chip_cols[c_idx]:
+                        if st.button(chip_label, key=f"chat_chip_{r_idx + c_idx}", use_container_width=True):
+                            _ask_assistant(chip_query)
+                            st.rerun()
+
+        # Chat Conversation History Container
+        with st.container(border=True):
+            render_html(f"""
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:0.65rem;margin-bottom:0.65rem;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;gap:0.5rem;">
+                <div style="display:flex;align-items:center;gap:0.6rem;">
+                    <div class="chat-avatar-ai" style="width:34px;height:34px;min-width:34px;font-size:1rem;">🤖</div>
+                    <div>
+                        <div style="font-size:0.9rem;font-weight:900;color:#0f172a;line-height:1.15;">CivicGuide AI Policy Assistant</div>
+                        <div style="font-size:0.72rem;color:#64748b;font-weight:600;">Official guidance • Zero middlemen • Step-by-step help</div>
+                    </div>
+                </div>
+                <span class="chat-verified-tag">✓ Verified Sources</span>
+            </div>
+            """)
+
+            for idx, msg in enumerate(st.session_state.chat_messages):
+                role = msg.get("role", "assistant")
+                content = msg.get("content", "")
+                ts = html.escape(str(msg.get("timestamp", "")))
+                safe_link = _safe_url(msg.get("url"))
+
+                if idx == 0 and role == "assistant":
+                    welcome_text = html.escape(content)
+                    visit_lbl = html.escape(_tr("visitOfficialWebsite"))
+                    render_html(f"""
+                    <div class="chat-welcome-card">
+                        <div class="chat-welcome-head">
+                            <div class="chat-avatar-ai">🏛️</div>
+                            <div>
+                                <div style="font-size:1rem;font-weight:900;color:#064e3b;">Welcome to CivicGuide AI</div>
+                                <div style="font-size:0.74rem;color:#047857;font-weight:700;">Instant answers for Central &amp; State citizen services</div>
+                            </div>
+                        </div>
+                        <p style="margin:0;font-size:0.92rem;color:#1e293b;line-height:1.55;font-weight:500;">{welcome_text}</p>
+                        <div class="chat-cap-row">
+                            <span class="chat-cap-pill">💰 Benefits &amp; Subsidies</span>
+                            <span class="chat-cap-pill">👥 Eligibility Rules</span>
+                            <span class="chat-cap-pill">📑 Document Checklists</span>
+                            <span class="chat-cap-pill">🚀 5-Step Apply Guides</span>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;padding-top:0.75rem;border-top:1px solid #d1fae5;">
+                            <span style="font-size:0.74rem;color:#475569;font-weight:600;">🛡️ Tip: Click any question chip above or type your question below.</span>
+                            <a class="chat-portal-cta" href="{safe_link}" target="_blank" rel="noopener noreferrer">🌐 {visit_lbl}</a>
+                        </div>
+                    </div>
+                    """)
+                elif role == "user":
+                    meta_html = f'<div class="chat-meta-user">{ts}</div>' if ts else ""
+                    render_html(f"""
+                    <div class="chat-msg-row-user">
+                        <div class="chat-bubble-user">
+                            <div>{html.escape(content)}</div>
+                            {meta_html}
+                        </div>
+                        <div class="chat-avatar-user">You</div>
+                    </div>
+                    """)
+                else:
+                    formatted_body = _format_ai_answer_html(content)
+                    visit_lbl = html.escape(_tr("visitOfficialWebsite"))
+                    ts_html = f'<span style="font-size:0.7rem;color:#94a3b8;font-weight:600;">{ts}</span>' if ts else ""
+                    render_html(f"""
+                    <div class="chat-msg-row-ai">
+                        <div class="chat-avatar-ai">🤖</div>
+                        <div class="chat-bubble-ai">
+                            <div class="chat-ai-hdr">
+                                <div style="display:flex;align-items:center;gap:0.5rem;">
+                                    <span style="font-size:0.84rem;font-weight:900;color:#0f172a;">CivicGuide AI</span>
+                                    <span class="chat-verified-tag">✓ 5-Step Verified Guide</span>
+                                </div>
+                                {ts_html}
+                            </div>
+                            <div>{formatted_body}</div>
+                            <div class="chat-ai-footer">
+                                <span style="font-size:0.74rem;color:#64748b;font-weight:600;">🏛️ Official government portal • Free citizen access</span>
+                                <a class="chat-portal-cta" href="{safe_link}" target="_blank" rel="noopener noreferrer">🚀 {visit_lbl}</a>
+                            </div>
+                        </div>
+                    </div>
+                    """)
+
+            # Inline Styled Composer Bar (always right below chat — no dead empty gap!)
+            with st.form("civic_chat_composer", clear_on_submit=True):
+                inp_col, send_col = st.columns([4.6, 1.15], vertical_alignment="center")
+                with inp_col:
+                    user_query = st.text_input(
+                        "Ask CivicGuide AI",
+                        placeholder=_tr("chatPlaceholder"),
+                        label_visibility="collapsed",
+                        key="civic_chat_text_input"
+                    )
+                with send_col:
+                    submitted = st.form_submit_button("Ask AI ➤", type="primary", use_container_width=True)
+                if submitted and user_query and user_query.strip():
+                    _ask_assistant(user_query)
+                    st.rerun()
+
+            render_html("""
+            <div class="chat-composer-hint">
+                <span>🔒 Ask in English, Kannada, or Hindi • No personal Aadhaar or password required</span>
+                <span>Press Enter or click <strong>Ask AI ➤</strong></span>
+            </div>
+            """)
+
+    # RIGHT SIDEBAR: Rich Contextual Cards (No Dead White Space!)
+    with col_side:
+        # Card 1: Session Stats
+        render_html(f"""
+        <div class="chat-sidebar-card">
+            <div class="chat-sidebar-title">
+                <span>📊 Assistant Coverage</span>
+                <span style="font-size:0.65rem;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:0.1rem 0.45rem;border-radius:9999px;">LIVE</span>
+            </div>
+            <div class="chat-stat-grid">
+                <div class="chat-mini-stat">
+                    <div class="chat-mini-stat-val">{scheme_total}+</div>
+                    <div class="chat-mini-stat-lbl">Schemes</div>
+                </div>
+                <div class="chat-mini-stat">
+                    <div class="chat-mini-stat-val">36</div>
+                    <div class="chat-mini-stat-lbl">States &amp; UTs</div>
+                </div>
+                <div class="chat-mini-stat">
+                    <div class="chat-mini-stat-val">{user_q_count}</div>
+                    <div class="chat-mini-stat-lbl">Asked</div>
+                </div>
+            </div>
+        </div>
+        """)
+
+        # Card 2: More Instant Guides
+        with st.container(border=True):
+            render_html('<div class="chat-sidebar-title" style="margin-bottom:0.55rem;"><span>🧭 Instant Civic Guides</span></div>')
+            side_topics = [
+                ("🍚 Ration Card (BPL / APL)", "How do I apply for a new Ration Card or BPL card online?"),
+                ("💼 PM Mudra Business Loan", "How can I apply for a collateral-free Mudra loan for my small business?"),
+                ("🎓 SSP Scholarship", "What are the eligibility rules and documents for SSP Post-Matric Scholarship?"),
+                ("👨‍🎓 Yuva Nidhi (₹3,000/mo)", "How do graduates apply for Yuva Nidhi unemployment assistance?")
+            ]
+            for s_idx, (s_lbl, s_query) in enumerate(side_topics):
+                if st.button(s_lbl, key=f"chat_side_topic_{s_idx}", use_container_width=True):
+                    _ask_assistant(s_query)
+                    st.rerun()
+
+        # Card 3: 3-Step Workflow
+        render_html("""
+        <div class="chat-sidebar-card">
+            <div class="chat-sidebar-title"><span>⚡ How It Works</span></div>
+            <div class="chat-workflow-item">
+                <div class="chat-workflow-num">01</div>
+                <div>
+                    <div style="font-size:0.82rem;font-weight:800;color:#0f172a;">Ask Any Question</div>
+                    <div style="font-size:0.73rem;color:#64748b;line-height:1.35;">Search schemes, certificates, land records, or ration cards.</div>
+                </div>
+            </div>
+            <div class="chat-workflow-item">
+                <div class="chat-workflow-num">02</div>
+                <div>
+                    <div style="font-size:0.82rem;font-weight:800;color:#0f172a;">Get a 5-Step Checklist</div>
+                    <div style="font-size:0.73rem;color:#64748b;line-height:1.35;">Instant eligibility, benefits, and mandatory documents list.</div>
+                </div>
+            </div>
+            <div class="chat-workflow-item">
+                <div class="chat-workflow-num">03</div>
+                <div>
+                    <div style="font-size:0.82rem;font-weight:800;color:#0f172a;">Apply on Official Portal</div>
+                    <div style="font-size:0.73rem;color:#64748b;line-height:1.35;">Open verified government websites directly with zero agents.</div>
+                </div>
+            </div>
+        </div>
+        """)
+
+        # Card 4: Direct Official Portals
+        render_html("""
+        <div class="chat-sidebar-card">
+            <div class="chat-sidebar-title"><span>🏛️ Official Gov Portals</span></div>
+            <a class="chat-portal-item" href="https://www.myscheme.gov.in" target="_blank" rel="noopener noreferrer"><span>🌐 myScheme National Portal</span><span>↗</span></a>
+            <a class="chat-portal-item" href="https://pmkisan.gov.in" target="_blank" rel="noopener noreferrer"><span>🌾 PM-Kisan Samman Nidhi</span><span>↗</span></a>
+            <a class="chat-portal-item" href="https://sevasindhu.karnataka.gov.in" target="_blank" rel="noopener noreferrer"><span>📍 Karnataka Seva Sindhu</span><span>↗</span></a>
+            <a class="chat-portal-item" href="https://nadakacheri.karnataka.gov.in" target="_blank" rel="noopener noreferrer"><span>📄 Nadakacheri Certificates</span><span>↗</span></a>
+            <a class="chat-portal-item" href="https://landrecords.karnataka.gov.in" target="_blank" rel="noopener noreferrer"><span>🗺️ Bhoomi Land RTC / Pahani</span><span>↗</span></a>
+            <a class="chat-portal-item" href="https://ahara.kar.nic.in" target="_blank" rel="noopener noreferrer"><span>🍚 Ahara Ration Card Portal</span><span>↗</span></a>
+        </div>
+        """)
+
+        # Card 5: Helplines
+        render_html("""
+        <div class="chat-helpline-bar">
+            <div style="font-weight:900;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.25rem;">📞 Official Citizen Helplines</div>
+            <div><strong>1800-180-1551</strong> • National Scheme Support</div>
+            <div><strong>1902</strong> • Seva Sindhu / Nadakacheri</div>
+            <div><strong>1967</strong> • Food &amp; Ration Card Desk</div>
+        </div>
+        """)
 
 # ---------------------------------------------------------------------------
 # VIEW: 4. ELIGIBILITY CHECKER
@@ -1917,7 +2666,6 @@ elif active_nav_key == "serviceMap":
         selected_dist_display = st.selectbox(
             "District",
             district_options,
-            index=district_options.index(st.session_state["svc_map_district"]) if st.session_state["svc_map_district"] in district_options else 0,
             label_visibility="collapsed",
             key="svc_map_district"
         )
@@ -1975,7 +2723,6 @@ elif active_nav_key == "serviceMap":
     selected_taluk = st.radio(
         "Taluks",
         display_taluks,
-        index=display_taluks.index(st.session_state["svc_map_taluk"]) if st.session_state["svc_map_taluk"] in display_taluks else 0,
         horizontal=True,
         label_visibility="collapsed",
         key="svc_map_taluk"

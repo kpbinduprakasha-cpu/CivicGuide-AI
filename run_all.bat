@@ -7,7 +7,7 @@ echo =======================================================
 cd /d "%~dp0"
 
 echo Starting Backend Server in a new window...
-start "CivicGuide AI Backend" cmd /k "python backend\run.py"
+start "CivicGuide AI Backend" cmd /k "py -3.14 backend\run.py || python backend\run.py"
 
 echo Waiting 3 seconds for Backend to initialize...
 timeout /t 3 /nobreak > nul

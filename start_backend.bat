@@ -4,5 +4,5 @@ echo =======================================================
 echo  Starting CivicGuide AI Flask Backend on port 5000...
 echo =======================================================
 cd /d "%~dp0"
-python backend\run.py
+py -3.14 backend\run.py || python backend\run.py
 pause
